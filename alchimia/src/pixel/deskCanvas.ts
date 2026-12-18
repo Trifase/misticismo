@@ -221,7 +221,7 @@ export class AlchemistDeskCanvas {
   };
 
   private drawGothicShelf(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
-    const shelfY = Math.round(h * 0.34);
+    const shelfY = Math.round(h * 0.35);
     const left = 18;
     const right = w - 18;
     const sw = right - left;
@@ -460,11 +460,16 @@ export class AlchemistDeskCanvas {
         ctx.fillRect(x + Math.round(Math.sin(t * 4) * 3), Math.round(y - drawH * 0.48 - rise), 2, 2);
       }
 
-      // Crisp pixel label below artifact
+      // Crisp pixel label: ABOVE the 7 vials (so bottles sit flush on the wooden shelf!),
+      // and BELOW the 5 desk instruments cleanly on the tabletop
       ctx.font = 'bold 7px monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = isAct ? '#e8b84b' : '#d2c5bd';
-      ctx.fillText(art.name.toUpperCase(), x, y + Math.round(drawH * 0.52) + 6);
+      const labelY =
+        art.category === 'metallo'
+          ? y - Math.round(drawH * 0.5) - 6 + hoverLift
+          : y + Math.round(drawH * 0.52) + 8;
+      ctx.fillText(art.name.toUpperCase(), x, labelY);
       ctx.restore();
     }
 
