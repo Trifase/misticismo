@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OBSERVATORIUM ARCANUM — Pentacolo Cosmico 3D</title>
+    <meta
+      name="description"
+      content="Portale centrale dell'Observatorium Arcanum: Pentacolo Cosmico 3D in pixel art cromatica verso Thema Caeleste, Arcana Maiora, Arbor Vitae, Oraculum Mutationum e Ars Alchemica."
+    />
+    <meta name="theme-color" content="#050609" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+    <div id="warp-flash" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">OBSERVATORIUM ARCANUM</h1>
+            <p class="brand-sub">PENTACULUM COSMICUM 3D · QUINQUE REGNA HERMETICA</p>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <div class="control-pill-group" role="group" aria-label="Modalità camera 3D">
+            <button type="button" class="view-pill active" data-view="3d">3D LIBERO</button>
+            <button type="button" class="view-pill" data-view="auto">FLUTTUA</button>
+            <button type="button" class="view-pill" data-view="flat">ZENIT 2D</button>
+          </div>
+          <button id="btn-audio" type="button" class="pixel-btn chroma-active" aria-pressed="true">
+            AUDIO: ON
+          </button>
+          <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">
+            CRT: ON
+          </button>
+        </div>
+      </header>
+
+      <!-- HERO 3D CHROMIC PENTACLE STAGE + REALM DOSSIER -->
+      <main class="portal-grid">
+        <section class="pentacle-stage" aria-label="Pentacolo Cosmico 3D interattivo">
+          <div class="pentacle-canvas-wrap">
+            <canvas id="pentacle-canvas" aria-label="Pentacolo Cosmico 3D con i 5 Osservatori"></canvas>
+          </div>
+          <div id="pentacle-whisper" class="pentacle-whisper" aria-live="polite">
+            TRASCINA IL PENTACOLO IN 3D · CLICCA UNA PUNTA PER APRIRE IL PORTALE · DOPPIO CLICK PER RICENTRARE
+          </div>
+        </section>
+
+        <aside class="stone-slab realm-dossier" aria-live="polite">
+          <div id="realm-spotlight" class="realm-spotlight"></div>
+
+          <div class="slab-subhead">
+            <span>I V PORTALI DELL'OSSERVATORIO</span>
+            <span class="stone-badge">V / V ATTIVI</span>
+          </div>
+          <div id="realm-list" class="realm-list"></div>
+        </aside>
+      </main>
+
+      <footer class="monolith-footer">
+        <span>ARCANUM.TRIFASE.ONLINE · MISTICISMO.TRIFASE.ONLINE</span>
+        <span>OBSERVATORIUM ARCANUM · 3D CHROMIC PENTACLE GATEWAY</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

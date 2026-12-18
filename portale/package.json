@@ -1,0 +1,15 @@
+{
+  "name": "observatorium-arcanum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5184",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4184"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

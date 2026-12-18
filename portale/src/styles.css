@@ -1,0 +1,487 @@
+:root {
+  --bg-void: #050609;
+  --stone-deep: #0b0e14;
+  --stone-mid: #121720;
+  --stone-edge: #283542;
+  --stone-hi: #465b6e;
+
+  --bone: #eee8dc;
+  --ash: #b8c4cc;
+  --gold: #e8b84b;
+  --cinnabar: #e84a3c;
+  --jade: #3bf5b0;
+  --active-chroma: #3bf5b0;
+
+  --font-display: 'Cinzel Decorative', Georgia, serif;
+  --font-pixel: 'Silkscreen', monospace;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--active-chroma);
+  color: var(--bg-void);
+}
+
+html {
+  background: var(--bg-void);
+  color: var(--bone);
+  font-family: var(--font-body);
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--stone-hi) var(--bg-void);
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--bg-void);
+  line-height: 1.55;
+}
+
+canvas,
+.sp-relic {
+  image-rendering: pixelated;
+}
+
+#backdrop-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.14) 3px,
+      rgba(0, 0, 0, 0.14) 4px
+    ),
+    radial-gradient(circle at 50% 45%, transparent 58%, rgba(2, 3, 6, 0.74) 100%);
+  transition: opacity 0.25s ease;
+}
+
+body.crt-off #crt-overlay {
+  opacity: 0;
+}
+
+#warp-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, #fff9e6 0%, var(--active-chroma) 40%, #050609 92%);
+}
+
+#warp-flash.active {
+  animation: warpBurst 0.45s ease-in forwards;
+}
+
+@keyframes warpBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.temple-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 16px clamp(14px, 2.4vw, 30px) 38px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stone-slab {
+  background: rgba(11, 14, 20, 0.86);
+  border: 2px solid var(--stone-edge);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 20px 50px rgba(0, 0, 0, 0.7);
+  clip-path: polygon(
+    12px 0%,
+    calc(100% - 12px) 0%,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0% calc(100% - 12px),
+    0% 12px
+  );
+}
+
+/* HEADER */
+.monolith-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  background: rgba(9, 12, 18, 0.88);
+  border: 2px solid var(--stone-edge);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#brand-sigil {
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--active-chroma);
+  background: var(--bg-void);
+  padding: 4px;
+  transition: border-color 0.25s ease;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2.55rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--bone);
+  line-height: 1;
+  text-shadow:
+    -3px 0 rgba(255, 42, 85, 0.55),
+    3px 0 rgba(0, 245, 255, 0.55);
+}
+
+.brand-sub {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--active-chroma);
+  transition: color 0.25s ease;
+}
+
+.hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-pill-group {
+  display: inline-flex;
+  background: var(--bg-void);
+  border: 1px solid var(--stone-edge);
+  padding: 2px;
+  gap: 2px;
+}
+
+.pixel-btn,
+.view-pill,
+.enter-portal-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.view-pill {
+  padding: 6px 10px;
+  font-size: 0.69rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ash);
+}
+
+.view-pill.active {
+  background: color-mix(in srgb, var(--active-chroma) 18%, transparent);
+  border-color: var(--active-chroma);
+  color: var(--active-chroma);
+}
+
+.pixel-btn {
+  padding: 8px 12px;
+  font-size: 0.72rem;
+  border: 2px solid var(--stone-hi);
+  background: var(--stone-mid);
+  color: var(--bone);
+}
+
+.pixel-btn.chroma-active {
+  border-color: var(--active-chroma);
+  color: var(--active-chroma);
+  background: color-mix(in srgb, var(--active-chroma) 12%, transparent);
+}
+
+/* HERO PORTAL GRID */
+.portal-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(360px, 1.25fr) minmax(340px, 0.75fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.pentacle-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pentacle-canvas-wrap {
+  width: 100%;
+  height: min(740px, 78vh);
+  min-height: 500px;
+}
+
+#pentacle-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pentacle-whisper {
+  margin-top: 4px;
+  padding: 7px 14px;
+  background: rgba(5, 6, 9, 0.86);
+  border: 1px solid var(--active-chroma);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--active-chroma);
+  letter-spacing: 0.04em;
+  text-align: center;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+/* RIGHT REALM DOSSIER */
+.realm-dossier {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.realm-spotlight {
+  padding: 16px;
+  background: rgba(5, 6, 9, 0.76);
+  border: 2px solid var(--realm-c, var(--active-chroma));
+  box-shadow: 0 0 28px color-mix(in srgb, var(--realm-c, var(--active-chroma)) 22%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sp-relic {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+
+.sp-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--realm-c, var(--active-chroma));
+  letter-spacing: 0.08em;
+}
+
+.sp-title {
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  color: var(--gold);
+  line-height: 1.15;
+}
+
+.sp-sub {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ash);
+}
+
+.sp-body {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #dfd8cc;
+  line-height: 1.55;
+}
+
+.sp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sp-tag {
+  padding: 3px 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid color-mix(in srgb, var(--realm-c, var(--gold)) 45%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.sp-sound {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ash);
+}
+
+.enter-portal-btn {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  border: 2px solid var(--realm-c, var(--gold));
+  background: color-mix(in srgb, var(--realm-c, var(--gold)) 18%, transparent);
+  color: var(--bone);
+}
+
+.enter-portal-btn:hover {
+  background: var(--realm-c, var(--gold));
+  color: var(--bg-void);
+  transform: translateY(-1px);
+}
+
+.slab-subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ash);
+}
+
+.stone-badge {
+  padding: 2px 7px;
+  border: 1px solid var(--active-chroma);
+  color: var(--active-chroma);
+  font-size: 0.65rem;
+}
+
+.realm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.realm-row {
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 28px 1fr 22px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--stone-mid);
+  border: 1px solid var(--stone-edge);
+  border-left: 3px solid var(--realm-c, var(--gold));
+  color: var(--bone);
+  transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+}
+
+.realm-row:hover,
+.realm-row.active {
+  border-color: var(--realm-c, var(--gold));
+  background: color-mix(in srgb, var(--realm-c, var(--gold)) 14%, transparent);
+  transform: translateX(4px);
+}
+
+.rr-roman {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--realm-c, var(--gold));
+}
+
+.rr-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.rr-info strong {
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+}
+
+.rr-info small {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ash);
+}
+
+.rr-arrow {
+  font-family: var(--font-mono);
+  color: var(--realm-c, var(--gold));
+  font-weight: 700;
+}
+
+.monolith-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--stone-edge);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ash);
+}
+
+@media (max-width: 1020px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pentacle-canvas-wrap {
+    height: 460px;
+    min-height: 420px;
+  }
+}
