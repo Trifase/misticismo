@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARBOR VITAE — Observatorium Arcanum</title>
+    <meta
+      name="description"
+      content="Esplora l'Albero della Vita 3D in pixel art: le X Sephiroth, Da'at, i XXII Sentieri ebraici collegati agli Arcani Maggiori e alle sfere planetarie."
+    />
+    <meta name="theme-color" content="#060708" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">ARBOR VITAE</h1>
+            <p class="brand-sub">OBSERVATORIUM ARCANUM · X SEPHIROTH &amp; XXII SEMITAE</p>
+          </div>
+        </div>
+
+        <div class="hud-telemetry">
+          <div class="hud-actions">
+            <a href="https://megatema.trifase.online" class="pixel-btn portal-link" title="Osservatorio del Tema Natale">
+              THEMA CAELESTE ↗
+            </a>
+            <a href="https://tarocchi.trifase.online" class="pixel-btn portal-link" title="Osservatorio degli Arcani Maggiori">
+              ARCANA MAIORA ↗
+            </a>
+            <button id="btn-audio" type="button" class="pixel-btn jade-active" aria-pressed="true">
+              AUDIO: ON
+            </button>
+            <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">
+              CRT: ON
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- RITUAL CONTROL BAR -->
+      <div class="ritual-bar stone-slab">
+        <div class="bar-group">
+          <div class="control-pill-group" role="group" aria-label="Modalità camera 3D">
+            <button type="button" class="view-pill active" data-view="3d">3D LIBERO</button>
+            <button type="button" class="view-pill" data-view="auto">FLUTTUA</button>
+            <button type="button" class="view-pill" data-view="flat">FRONTALE 2D</button>
+          </div>
+
+          <div class="control-pill-group" role="group" aria-label="Flussi rituali">
+            <button type="button" class="flow-pill active" data-flow="none">QUIETE</button>
+            <button type="button" class="flow-pill" data-flow="lightning">FOLGORE (1→10)</button>
+            <button type="button" class="flow-pill" data-flow="serpent">SERPENTE (10→1)</button>
+          </div>
+
+          <div class="control-pill-group" role="group" aria-label="Filtro Pilastri">
+            <button type="button" class="pillar-pill active" data-pillar="all">III PILASTRI</button>
+            <button type="button" class="pillar-pill" data-pillar="severita">SEVERITÀ</button>
+            <button type="button" class="pillar-pill" data-pillar="equilibrio">EQUILIBRIO</button>
+            <button type="button" class="pillar-pill" data-pillar="misericordia">MISERICORDIA</button>
+          </div>
+        </div>
+
+        <button id="btn-daat" type="button" class="pixel-btn gold" aria-pressed="false">
+          RIVELA DA'AT
+        </button>
+      </div>
+
+      <!-- HERO 3D TREE STAGE + MEGALITHIC DOSSIER -->
+      <main class="arbor-grid">
+        <section class="tree-stage-section" aria-label="Albero della Vita 3D interattivo">
+          <div class="tree-canvas-wrap">
+            <div id="zoom-nav-bar" class="zoom-nav-bar" hidden>
+              <button type="button" id="btn-exit-zoom" class="zoom-back-btn">
+                ← TORNA ALL'ALBERO [ESC]
+              </button>
+              <div class="zoom-stepper">
+                <button type="button" id="btn-zoom-prev" class="mini-chip" title="Precedente (←)">◀ PREC</button>
+                <span id="zoom-focus-label" class="zoom-focus-label">—</span>
+                <button type="button" id="btn-zoom-next" class="mini-chip" title="Successivo (→)">SUCC ▶</button>
+              </div>
+            </div>
+            <canvas id="tree-canvas" aria-label="Albero della Vita 3D con 10 Sephiroth e 22 Sentieri"></canvas>
+          </div>
+          <div id="tree-whisper" class="tree-whisper" aria-live="polite">
+            TRASCINA PER RUOTARE IN 3D · CLICCA UNA SEPHIRAH PER LO ZOOM RELIQUIA · DOPPIO CLICK PER RICENTRARE
+          </div>
+        </section>
+
+        <aside class="stone-slab dossier-slab" aria-live="polite">
+          <div id="dossier-content" class="dossier-content"></div>
+        </aside>
+      </main>
+
+      <!-- LOWER CODEX: ALL 10 SEPHIROTH + 22 PATHS QUICK MATRIX -->
+      <section class="codex-section" aria-label="Indice delle Sephiroth e dei XXII Sentieri">
+        <div class="stone-slab codex-slab">
+          <div class="slab-head">
+            <h2>LE X SEPHIROTH · SFERE DELL'EMANAZIONE</h2>
+            <span class="stone-badge jade">CLICCA PER FOCALIZZARE</span>
+          </div>
+          <div id="sephiroth-chips" class="sephiroth-chips"></div>
+        </div>
+
+        <div class="stone-slab codex-slab">
+          <div class="slab-head">
+            <h2>I XXII SENTIERI · PONTE CON ARCANA MAIORA</h2>
+            <span class="stone-badge">א — ת</span>
+          </div>
+          <div id="paths-chips" class="paths-chips"></div>
+        </div>
+      </section>
+
+      <footer class="monolith-footer">
+        <span>ARBOR.TRIFASE.ONLINE</span>
+        <span>OBSERVATORIUM ARCANUM · QABBALAH ERMETICA · X SEPHIROTH &amp; XXII SEMITAE</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

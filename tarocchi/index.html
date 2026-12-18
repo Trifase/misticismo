@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARCANA MAIORA — Observatorium Arcanum</title>
+    <meta
+      name="description"
+      content="Esplora i XXII Arcani Maggiori dei Tarocchi di Marsiglia in parallasse 3D: carte ad alta risoluzione, simbolismo interattivo al passaggio del cursore e atmosfera pixel-art cyber-mistica."
+    />
+    <meta name="theme-color" content="#060708" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Pixel-Art Cosmic Sanctuary & Hyper-Swarm -->
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <canvas id="swarm-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+    <div id="chroma-flash" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup" id="brand-home" role="button" tabindex="0" title="Torna al mazzo">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">ARCANA MAIORA</h1>
+            <p class="brand-sub">OBSERVATORIUM ARCANUM · XXII TRIUMPHI</p>
+          </div>
+        </div>
+
+        <div class="hud-telemetry">
+          <div class="telemetry-chip">
+            <span class="t-label">CODEX</span>
+            <span id="hud-deck-source" class="t-val">XXII ARCANA</span>
+          </div>
+          <div class="hud-actions">
+            <a href="https://megatema.trifase.online" class="pixel-btn portal-link" title="Apri l'Osservatorio del Tema Natale">
+              THEMA CAELESTE ↗
+            </a>
+            <a href="https://arbor.trifase.online" class="pixel-btn portal-link" title="Apri l'Albero della Vita 3D">
+              ARBOR VITAE ↗
+            </a>
+            <button id="btn-audio" type="button" class="pixel-btn jade-active" aria-pressed="true">
+              AUDIO: ON
+            </button>
+            <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">
+              CRT: ON
+            </button>
+            <button id="btn-draw-random" type="button" class="pixel-btn gold">
+              ESTRAI ARCANO
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: 3D PARALLAX MAJOR ARCANA DECK -->
+      <main id="deck-view" class="deck-view" aria-label="Mazzo dei XXII Arcani Maggiori">
+        <div class="deck-toolbar stone-slab">
+          <div class="toolbar-left">
+            <div class="control-pill-group" role="group" aria-label="Disposizione del mazzo">
+              <button type="button" class="view-pill active" data-layout="altar">ALTARE XXII</button>
+              <button type="button" class="view-pill" data-layout="grid">GALLERIA</button>
+            </div>
+
+            <div class="control-pill-group" role="group" aria-label="Filtro elemento">
+              <button type="button" class="filter-pill active" data-element="all">TUTTI</button>
+              <button type="button" class="filter-pill" data-element="fuoco">FUOCO</button>
+              <button type="button" class="filter-pill" data-element="terra">TERRA</button>
+              <button type="button" class="filter-pill" data-element="aria">ARIA</button>
+              <button type="button" class="filter-pill" data-element="acqua">ACQUA</button>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <div id="deck-whisper" class="deck-whisper" aria-live="polite">
+              PASSA IL CURSORE SUGLI ARCANI · CLICCA UNA CARTA PER ISPEZIONARNE I SIMBOLI
+            </div>
+          </div>
+        </div>
+
+        <section id="deck-stage-wrap" class="deck-stage-wrap">
+          <div id="deck-stage" class="deck-stage layout-altar" role="list"></div>
+        </section>
+      </main>
+
+      <!-- VIEW 2: SUPER HIGH-RES SINGLE ARCANO & SYMBOLISM INSPECTOR -->
+      <section id="inspector-view" class="inspector-view" aria-label="Ispezione Arcano ad alta risoluzione" hidden>
+        <div class="inspector-nav">
+          <button type="button" id="btn-back-deck" class="zoom-back-btn">
+            ← TORNA AL MAZZO [ESC]
+          </button>
+
+          <div class="zoom-stepper">
+            <button type="button" id="btn-prev-card" class="mini-chip" title="Arcano precedente (Freccia Sinistra)">
+              ◀ PREC
+            </button>
+            <span id="inspector-card-label" class="zoom-focus-label">0 · IL MATTO</span>
+            <button type="button" id="btn-next-card" class="mini-chip" title="Arcano successivo (Freccia Destra)">
+              SUCC ▶
+            </button>
+          </div>
+
+          <div class="inspector-toggles">
+            <button type="button" id="btn-show-all-symbols" class="mini-chip" aria-pressed="false">
+              SIMBOLI: HOVER
+            </button>
+            <button type="button" id="btn-toggle-parallax" class="mini-chip active" aria-pressed="true">
+              PARALLASSE: ON
+            </button>
+          </div>
+        </div>
+
+        <div class="inspector-grid">
+          <!-- LEFT: SUPER HIGH-RES 3D PARALLAX CARD WITH SYMBOL HOTSPOTS -->
+          <div class="card-sanctuary" id="card-sanctuary">
+            <canvas id="inspector-rings-canvas" class="inspector-rings-canvas" aria-hidden="true"></canvas>
+
+            <div class="hires-card-wrapper" id="hires-card-wrapper">
+              <div class="hires-card-3d" id="hires-card-3d">
+                <!-- Physical 3D card thickness edges -->
+                <div class="card-edge card-edge-right" aria-hidden="true"></div>
+                <div class="card-edge card-edge-left" aria-hidden="true"></div>
+                <div class="card-edge card-edge-top" aria-hidden="true"></div>
+                <div class="card-edge card-edge-bottom" aria-hidden="true"></div>
+                <div class="card-back-slab" aria-hidden="true"></div>
+
+                <!-- Crisp, NON-pixelated High-Res Marseille Card Face -->
+                <div class="hires-card-face" id="hires-card-face">
+                  <img
+                    id="hires-card-img"
+                    class="hires-card-img loaded"
+                    src="/cards/00.jpg"
+                    alt="0 — Il Matto (Le Mat)"
+                    draggable="false"
+                  />
+                  <div class="hires-card-sheen" id="hires-card-sheen" aria-hidden="true"></div>
+                  <div class="hires-dim-veil" id="hires-dim-veil" aria-hidden="true"></div>
+                  <div class="symbol-overlay" id="symbol-overlay" aria-label="Zone simboliche interattive"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sanctuary-whisper" id="sanctuary-whisper">
+              PASSA IL CURSORE SULLA CARTA PER EVIDENZIARE I SIMBOLI · CLICCA UN SIMBOLO PER BLOCCARLO
+            </div>
+          </div>
+
+          <!-- RIGHT: MEGALITHIC SYMBOLISM DOSSIER -->
+          <aside class="stone-slab symbol-dossier" aria-live="polite">
+            <div class="dossier-header">
+              <div class="dossier-roman-row">
+                <span class="roman-badge" id="dossier-roman">0</span>
+                <span class="element-chip" id="dossier-element"></span>
+              </div>
+              <h2 class="dossier-title" id="dossier-title">Il Matto</h2>
+              <div class="dossier-french" id="dossier-french">Le Mat</div>
+              <div class="dossier-archetype" id="dossier-archetype"></div>
+              <div class="dossier-keywords" id="dossier-keywords"></div>
+            </div>
+
+            <!-- DYNAMIC SYMBOL SPOTLIGHT (UPDATES ON CURSOR HOVER OVER CARD) -->
+            <div class="symbol-spotlight" id="symbol-spotlight">
+              <div class="spotlight-kicker" id="spotlight-kicker">SINTESI DELL'ARCANO</div>
+              <h3 class="spotlight-title" id="spotlight-title">Muovi il cursore sulla carta</h3>
+              <p class="spotlight-body" id="spotlight-body"></p>
+              <div class="spotlight-resonance" id="spotlight-resonance" hidden></div>
+            </div>
+
+            <!-- INTERACTIVE SYMBOL INDEX -->
+            <div class="symbol-index-section">
+              <div class="slab-subhead">
+                <span>SIMBOLI MAPPATI SULLA CARTA</span>
+                <span class="stone-badge jade" id="symbol-count-badge">5</span>
+              </div>
+              <div class="symbol-index-list" id="symbol-index-list"></div>
+            </div>
+
+            <!-- LIGHT / SHADOW READING -->
+            <div class="polarity-grid" id="polarity-grid">
+              <div class="polarity-box light">
+                <div class="pol-label">LUCE · DRITTO</div>
+                <p id="dossier-light"></p>
+              </div>
+              <div class="polarity-box shadow">
+                <div class="pol-label">OMBRA · ROVESCIO</div>
+                <p id="dossier-shadow"></p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="monolith-footer">
+        <span>TAROCCHI.TRIFASE.ONLINE</span>
+        <span>TRADIZIONE DI MARSIGLIA · PARALLASSE 3D · SIMBOLISMO INTERATTIVO</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

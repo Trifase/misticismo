@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THEMA CAELESTE — Observatorium Arcanum</title>
+    <meta
+      name="description"
+      content="Calcola il tuo Tema Natale con effemeridi astronomiche reali in un osservatorio megalitico 3D pixel-art cyber-esoterico."
+    />
+    <meta name="theme-color" content="#060708" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">THEMA CAELESTE</h1>
+            <p class="brand-sub">OBSERVATORIUM ARCANUM · EPHEMERIDES VSOP87</p>
+          </div>
+        </div>
+
+        <div class="hud-telemetry" aria-label="Telemetria astronomica">
+          <div class="telemetry-chip tip-trigger" data-tip="jd" tabindex="0">
+            <span class="t-label">JD</span>
+            <span id="hud-jd" class="t-val">—</span>
+          </div>
+          <div class="telemetry-chip tip-trigger" data-tip="lst" tabindex="0">
+            <span class="t-label">LST</span>
+            <span id="hud-lst" class="t-val">—</span>
+          </div>
+          <div class="hud-actions">
+            <a href="https://tarocchi.trifase.online" class="pixel-btn portal-link" title="Apri l'Osservatorio degli Arcani Maggiori">
+              ARCANA MAIORA ↗
+            </a>
+            <a href="https://arbor.trifase.online" class="pixel-btn portal-link" title="Apri l'Albero della Vita 3D">
+              ARBOR VITAE ↗
+            </a>
+            <button id="btn-audio" type="button" class="pixel-btn jade-active" aria-pressed="true">
+              AUDIO: ON
+            </button>
+            <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">
+              CRT: ON
+            </button>
+            <button id="btn-export" type="button" class="pixel-btn gold">
+              SCARICA STELE PNG
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SLEEK HORIZONTAL BIRTH COORDINATES ALTAR -->
+      <form id="natal-form" class="stone-slab altar-bar" autocomplete="off">
+        <div class="altar-fields">
+          <div class="field-row">
+            <label for="input-name">SIGILLO / NOME</label>
+            <input
+              id="input-name"
+              type="text"
+              maxlength="32"
+              placeholder="Es. Luca"
+            />
+          </div>
+
+          <div class="field-row">
+            <label for="input-date">DATA DI NASCITA</label>
+            <input id="input-date" type="date" required value="1994-06-21" />
+          </div>
+
+          <div class="field-row">
+            <label for="input-time">ORA ESATTA</label>
+            <input id="input-time" type="time" required value="14:30" />
+          </div>
+
+          <div class="field-row city-field">
+            <label for="input-city">LUOGO DI NASCITA</label>
+            <input
+              id="input-city"
+              type="text"
+              required
+              value="Roma, Lazio, Italia"
+              placeholder="Cerca città o paese..."
+              aria-autocomplete="list"
+              aria-controls="city-suggestions"
+            />
+            <ul id="city-suggestions" class="suggestions-list" role="listbox" hidden></ul>
+          </div>
+
+          <div class="field-row">
+            <label for="input-houses">CASE</label>
+            <select id="input-houses">
+              <option value="placidus" selected>Placidus</option>
+              <option value="wholesign">Segni Interi</option>
+              <option value="porphyry">Porfirio</option>
+              <option value="equal">Uguali</option>
+            </select>
+          </div>
+
+          <div class="field-row submit-cell">
+            <button type="submit" id="btn-invoke" class="invoke-btn">
+              EVOCA TEMA
+            </button>
+          </div>
+        </div>
+
+        <div class="altar-meta-strip">
+          <div class="coords-readout" id="coords-readout">
+            LAT 41.9028° N · LON 12.4964° E · Europe/Rome
+          </div>
+          <div class="preset-inline">
+            <span class="preset-label">PRESET:</span>
+            <button type="button" class="mini-chip" data-preset="now">ORA ESATTA</button>
+            <button type="button" class="mini-chip" data-preset="eclipse">ECLISSI 1999</button>
+            <button type="button" class="mini-chip" data-preset="solstice">SOLSTIZIO 2000</button>
+            <span class="stone-badge jade" id="status-badge">PRONTO</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- HERO FULL-STAGE FLOATING 3D ASTROLABE -->
+      <main class="hero-observatory">
+        <section class="floating-stage" aria-label="Astrolabio 3D interattivo del Tema Natale">
+          <div class="stage-top-bar">
+            <div class="subject-block">
+              <span class="subject-name" id="subject-name">TEMA NATALE</span>
+              <span class="subject-meta" id="subject-meta">—</span>
+            </div>
+
+            <div class="stage-controls">
+              <div class="control-pill-group" role="group" aria-label="Modalità 3D">
+                <button type="button" class="view-pill active" data-view="3d">3D LIBERO</button>
+                <button type="button" class="view-pill" data-view="auto">FLUTTUA</button>
+                <button type="button" class="view-pill" data-view="flat">ZENIT 2D</button>
+              </div>
+              <div class="control-pill-group" role="group" aria-label="Filtro aspetti">
+                <button type="button" class="filter-pill active" data-filter="all">TUTTI</button>
+                <button type="button" class="filter-pill" data-filter="armonico">ARMONICI</button>
+                <button type="button" class="filter-pill" data-filter="teso">TESI</button>
+                <button type="button" class="filter-pill" data-filter="fusione">CONGIUNZIONI</button>
+              </div>
+              <div class="control-pill-group" role="group" aria-label="Simulazione orbitale">
+                <button type="button" class="mini-chip" id="btn-step-back" title="Indietro di 1 giorno">-1G</button>
+                <button type="button" class="mini-chip" id="btn-orbit-play" aria-pressed="false">ORBITA LIVE</button>
+                <button type="button" class="mini-chip" id="btn-step-fwd" title="Avanti di 1 giorno">+1G</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- UNBOXED LEVITATING 3D CANVAS -->
+          <div class="levitating-arena" id="levitating-arena">
+            <div id="zoom-nav-bar" class="zoom-nav-bar" hidden>
+              <button type="button" id="btn-exit-zoom" class="zoom-back-btn">
+                ← TORNA ALL'ASTROLABIO [ESC]
+              </button>
+              <div class="zoom-stepper">
+                <button type="button" id="btn-zoom-prev" class="mini-chip" title="Elemento precedente">◀ PREC</button>
+                <span id="zoom-focus-label" class="zoom-focus-label">—</span>
+                <button type="button" id="btn-zoom-next" class="mini-chip" title="Elemento successivo">SUCC ▶</button>
+              </div>
+            </div>
+            <canvas id="astrolabe-canvas" aria-label="Ruota 3D del Tema Natale"></canvas>
+            <div id="hover-whisper" class="hover-whisper" aria-live="polite">
+              TRASCINA PER INCLINARE IN 3D · CLICCA UN PIANETA PER IL DOSSIER
+            </div>
+            <div id="ritual-banner" class="ritual-banner" aria-hidden="true">
+              CALIBRAZIONE EFFEMERIDI · ALLINEAMENTO 3D MEGALITICO
+            </div>
+          </div>
+
+          <div class="wheel-legend">
+            <span><i class="swatch jade"></i> TRIGONO / SESTILE</span>
+            <span><i class="swatch cinnabar"></i> QUADRATURA / OPPOSIZIONE</span>
+            <span><i class="swatch gold"></i> CONGIUNZIONE / MC</span>
+            <span class="hint-text">DOPPIO CLICK PER RICENTRARE L'ASTROLABIO</span>
+          </div>
+        </section>
+
+        <!-- FLOATING PLANET DOSSIER DOCK -->
+        <aside class="stone-slab dossier-dock" aria-live="polite">
+          <div class="slab-head">
+            <h2>DOSSIER ASTRALE</h2>
+            <span class="stone-badge jade" id="dossier-house-tag">CASA I</span>
+          </div>
+          <div id="dossier-body" class="dossier-body"></div>
+        </aside>
+      </main>
+
+      <!-- TRIADE SOVRANA: SOLE, LUNA, ASCENDENTE -->
+      <section class="triade-section" aria-label="Triade Sovrana">
+        <div class="section-bar">
+          <h2>TRIADE SOVRANA · I TRE PILASTRI</h2>
+          <div class="lunar-pill" id="lunar-pill">
+            <canvas id="moon-phase-canvas" width="45" height="45" aria-hidden="true"></canvas>
+            <div>
+              <strong id="lunar-phase-name">—</strong>
+              <span id="lunar-illum">—</span>
+            </div>
+          </div>
+        </div>
+        <div id="triade-grid" class="triade-grid"></div>
+      </section>
+
+      <!-- LOWER CHAMBERS: EPHEMERIS MATRIX + ALCHEMICAL BALANCE -->
+      <section class="chambers-grid" aria-label="Matrice planetaria e bilancio elementale">
+        <div class="stone-slab ephemeris-slab">
+          <div class="slab-head">
+            <h2>MATRICE DELLE EFFEMERIDI</h2>
+            <span class="stone-badge">TROPICALE GEOCENTRICO</span>
+          </div>
+          <div class="table-wrap">
+            <table class="ephemeris-table">
+              <thead>
+                <tr>
+                  <th>CORPO</th>
+                  <th>SEGNO</th>
+                  <th><span class="th-tip tip-trigger" data-tip="grado" tabindex="0">GRADO <i>?</i></span></th>
+                  <th><span class="th-tip tip-trigger" data-tip="casa" tabindex="0">CASA <i>?</i></span></th>
+                  <th><span class="th-tip tip-trigger" data-tip="stato" tabindex="0">STATO <i>?</i></span></th>
+                </tr>
+              </thead>
+              <tbody id="ephemeris-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="alchemy-column">
+          <div class="stone-slab">
+            <div class="slab-head">
+              <h2>BILANCIO ELEMENTALE</h2>
+              <span class="stone-badge gold" id="dominant-el-tag">—</span>
+            </div>
+            <div id="elements-bars" class="elements-bars"></div>
+            <div id="modalities-strip" class="modalities-strip"></div>
+            <div id="alchemy-verdict" class="alchemy-verdict"></div>
+          </div>
+
+          <div class="stone-slab">
+            <div class="slab-head">
+              <h2>ASPETTI PRINCIPALI</h2>
+              <span class="stone-badge" id="aspects-count">0</span>
+            </div>
+            <ul id="aspects-list" class="aspects-list"></ul>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ARCHITETTURA DELLE XII CASE -->
+      <section class="houses-section" aria-label="Architettura delle Dodici Case">
+        <div class="section-bar">
+          <h2>ARCHITETTURA DELLE XII CASE</h2>
+          <span class="stone-badge jade tip-trigger" data-tip="casa" tabindex="0">CLICCA UNA CASA PER ESPANDERE · ?</span>
+        </div>
+        <div id="houses-grid" class="houses-grid"></div>
+      </section>
+
+      <footer class="monolith-footer">
+        <span>MEGATEMA.TRIFASE.ONLINE</span>
+        <span>CALCOLO ASTRONOMICO REALE · VSOP87 / ELP2000 · 3D PIXEL ASTROLABE ENGINE</span>
+      </footer>
+    </div>
+
+    <!-- MEGALITHIC FLOATING TOOLTIP -->
+    <div id="mega-tooltip" class="mega-tooltip" role="tooltip" hidden>
+      <div class="tip-title" id="tip-title"></div>
+      <div class="tip-sub" id="tip-sub"></div>
+      <div class="tip-body" id="tip-body"></div>
+    </div>
+
+    <!-- HI-RES RELIC ZOOM LENS OVERLAY -->
+    <div id="relic-zoom-modal" class="relic-modal" role="dialog" aria-modal="true" hidden>
+      <div class="relic-backdrop" id="relic-backdrop"></div>
+      <div class="relic-panel">
+        <button type="button" class="relic-close" id="relic-close" aria-label="Chiudi zoom">CHIUDI [ESC]</button>
+        <div class="relic-stage">
+          <div class="relic-ring" aria-hidden="true"></div>
+          <canvas id="relic-canvas" class="relic-img" width="192" height="192" aria-label="Reliquia astrale Hi-Res"></canvas>
+        </div>
+        <div class="relic-info">
+          <div class="relic-kicker" id="relic-kicker"></div>
+          <h2 class="relic-title" id="relic-title"></h2>
+          <div class="relic-sub" id="relic-sub"></div>
+          <div class="relic-tags" id="relic-tags"></div>
+          <p class="relic-desc" id="relic-desc"></p>
+          <div class="relic-extra" id="relic-extra"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
