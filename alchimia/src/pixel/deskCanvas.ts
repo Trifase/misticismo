@@ -414,15 +414,20 @@ export class AlchemistDeskCanvas {
     this.drawGothicWorkbench(ctx, w, h, t);
 
     // 2. Render all 12 Bespoke Pixel-Art Artifacts
+    const shelfY = Math.round(h * 0.35);
     ctx.imageSmoothingEnabled = false;
     for (const art of DESK_ARTIFACTS) {
       const isAct = this.hovered?.id === art.id || this.selected.id === art.id;
       const x = Math.round(art.x * w);
-      const y = Math.round(art.y * h);
-      const sprite = getAlchemicalSprite(art.id, art.color, stageHex);
       const drawW = art.category === 'metallo' ? 32 : 52;
       const drawH = drawW;
+      // Seat metal vials directly onto shelfY (accounting for 3px sprite bottom margin)
+      const y =
+        art.category === 'metallo'
+          ? shelfY - Math.round(drawH * 0.41)
+          : Math.round(art.y * h);
       const hoverLift = this.hovered?.id === art.id ? -3 : 0;
+      const sprite = getAlchemicalSprite(art.id, art.color, stageHex);
 
       ctx.save();
       // Subtle warm shadow on shelf/desk underneath sprite
