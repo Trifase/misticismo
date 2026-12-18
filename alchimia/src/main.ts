@@ -1,5 +1,10 @@
 import './styles.css';
-import { KAMEAS, renderKameaSigil } from './alchemy/kamea';
+import {
+  KAMEAS,
+  animateForgeKameaSigil,
+  renderKameaBlueprint,
+  renderKameaSigil,
+} from './alchemy/kamea';
 import { DESK_ARTIFACTS, OPUS_STAGES, type DeskArtifact } from './alchemy/lore';
 import { AlchemicaSynth } from './pixel/audio';
 import { AlchemicaBackdrop } from './pixel/backdrop';
@@ -185,21 +190,32 @@ KAMEAS.forEach((k) => {
 });
 kameaSelect.value = 'sun';
 
-function updateSigil(withOomph = false) {
+function previewBlueprint() {
   const kamea = KAMEAS.find((k) => k.id === kameaSelect.value) ?? KAMEAS[0];
-  renderKameaSigil(kameaCanvas, kameaInput.value, kamea);
-  if (withOomph) {
-    setLiveChroma(kamea.color);
-    backdrop.triggerShockwave();
-    desk.triggerImpact(180, 145, kamea.color);
-    synth.playTransmuteGong(2);
-  }
+  renderKameaBlueprint(kameaCanvas, kameaInput.value, kamea);
 }
 
-kameaInput.addEventListener('input', () => updateSigil(false));
-kameaSelect.addEventListener('change', () => updateSigil(true));
-btnForgeSigil.addEventListener('click', () => updateSigil(true));
+function forgeSigilAnimated(withAudio = true) {
+  const kamea = KAMEAS.find((k) => k.id === kameaSelect.value) ?? KAMEAS[0];
+  setLiveChroma(kamea.color);
+  animateForgeKameaSigil(kameaCanvas, kameaInput.value, kamea, {
+    onVertexHit: (idx) => {
+      if (withAudio) synth.playBubbleTick(460 + (idx % 7) * 55);
+    },
+    onComplete: () => {
+      backdrop.triggerShockwave();
+      desk.triggerImpact(180, 145, kamea.color);
+      if (withAudio) synth.playTransmuteGong(2);
+    },
+  });
+}
+
+kameaInput.addEventListener('input', previewBlueprint);
+kameaSelect.addEventListener('change', () => forgeSigilAnimated(true));
+btnForgeSigil.addEventListener('click', () => forgeSigilAnimated(true));
 btnDownloadSigil.addEventListener('click', () => {
+  const kamea = KAMEAS.find((k) => k.id === kameaSelect.value) ?? KAMEAS[0];
+  renderKameaSigil(kameaCanvas, kameaInput.value, kamea);
   const link = document.createElement('a');
   const slug = (kameaInput.value.trim() || 'sigillo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   link.download = `sigillo-kamea-${slug}.png`;
@@ -263,4 +279,4 @@ btnCrt.addEventListener('click', () => {
 
 // Initial render
 renderArtifactGrimoire(currentArtifact);
-updateSigil(false);
+renderKameaSigil(kameaCanvas, kameaInput.value, KAMEAS.find((k) => k.id === kameaSelect.value) ?? KAMEAS[3]);
