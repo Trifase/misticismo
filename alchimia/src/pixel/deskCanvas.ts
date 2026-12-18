@@ -1,4 +1,5 @@
 import { DESK_ARTIFACTS, OPUS_STAGES, type DeskArtifact } from '../alchemy/lore';
+import { getAlchemicalSprite } from './alchemySprites';
 
 interface DeskCallbacks {
   onHover: (artifact: DeskArtifact | null) => void;
@@ -53,11 +54,12 @@ export function drawAlchemicaBrandSigil(canvas: HTMLCanvasElement, accent = '#e8
 }
 
 /**
- * Interactive 3D Parallax Pixel-Art Alchemist's Desk & Apothecary Shelf (2x Pixel Buffer)
- * - Upper shelf: 7 glowing Planetary Metal flasks/ingots
- * - Lower obsidian-oak desk: Athanor Furnace, Alembic, Open Grimoire, Emerald Tablet, IV Elements
+ * Interactive 3D Parallax Pixel-Art Alchemist's Desk & Gothic Apothecary Shelf
+ * - Carved dark-oak shelf with wrought-iron scrollwork brackets & hanging herbs
+ * - Textured dark-walnut workbench with wood grain, brass rivets, flickering wax candles
+ * - All 12 artifacts rendered with bespoke 40x40 / 56x56 dithered pixel-art sprites
  * - Full OOMPHF on click: 70ms hitstop, screen-shake, RGB chroma-split, shockwaves,
- *   sparks, and Persistent 3D Camera Zoom into the hovered/clicked Artifact!
+ *   sparks, and Persistent 3D Camera Zoom into a Sacred Alchemical Shrine!
  */
 export class AlchemistDeskCanvas {
   private canvas: HTMLCanvasElement;
@@ -73,7 +75,7 @@ export class AlchemistDeskCanvas {
   private hovered: DeskArtifact | null = null;
   private selected: DeskArtifact = DESK_ARTIFACTS.find((a) => a.id === 'athanor')!;
   private zoomed: DeskArtifact | null = null;
-  private opusStageIdx = 3; // Starts glowing Rubedo
+  private opusStageIdx = 3;
 
   private camZoom = 1;
   private targetZoom = 1;
@@ -129,7 +131,7 @@ export class AlchemistDeskCanvas {
     this.triggerImpact(art.x * this.bw, art.y * this.bh, art.color);
     if (shouldZoom) {
       this.zoomed = art;
-      this.targetZoom = 2.25;
+      this.targetZoom = 2.35;
       this.callbacks.onZoomChange(art);
     }
   }
@@ -156,7 +158,7 @@ export class AlchemistDeskCanvas {
       { x, y, r: 6, maxR: 120, color, alpha: 0.95 },
       { x, y, r: 2, maxR: 75, color: '#e8b84b', alpha: 0.85 }
     );
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 30; i++) {
       const a = Math.random() * Math.PI * 2;
       const spd = 1.2 + Math.random() * 2.8;
       this.sparks.push({
@@ -174,7 +176,6 @@ export class AlchemistDeskCanvas {
     const rect = this.canvas.getBoundingClientRect();
     const nx = (clientX - rect.left) / Math.max(1, rect.width);
     const ny = (clientY - rect.top) / Math.max(1, rect.height);
-    // Invert camera zoom/pan
     const bx = nx * this.bw;
     const by = ny * this.bh;
     const cx = this.bw * 0.5;
@@ -183,10 +184,7 @@ export class AlchemistDeskCanvas {
     const wy = ((by - cy) / this.camZoom + cy - this.camPanY) / this.bh;
 
     for (const art of DESK_ARTIFACTS) {
-      if (
-        Math.abs(wx - art.x) <= art.w * 0.55 &&
-        Math.abs(wy - art.y) <= art.h * 0.55
-      ) {
+      if (Math.abs(wx - art.x) <= art.w * 0.56 && Math.abs(wy - art.y) <= art.h * 0.56) {
         return art;
       }
     }
@@ -222,147 +220,173 @@ export class AlchemistDeskCanvas {
     }
   };
 
-  private drawDeskArtifact(
-    ctx: CanvasRenderingContext2D,
-    art: DeskArtifact,
-    t: number,
-    isActive: boolean
-  ) {
-    const x = Math.round(art.x * this.bw);
-    const y = Math.round(art.y * this.bh);
+  private drawGothicShelf(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const shelfY = Math.round(h * 0.34);
+    const left = 18;
+    const right = w - 18;
+    const sw = right - left;
 
-    ctx.save();
-    // Glowing aura when hovered or selected
-    if (isActive) {
-      const pulse = 0.55 + 0.45 * Math.sin(t * 4);
-      ctx.strokeStyle = art.color;
-      ctx.globalAlpha = 0.45 + pulse * 0.4;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 2]);
-      ctx.beginPath();
-      ctx.arc(x, y, art.category === 'metallo' ? 16 : 26, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
+    // Carved dark-oak wooden plank with horizontal wood grain
+    ctx.fillStyle = '#241413';
+    ctx.fillRect(left, shelfY, sw, 10);
+    ctx.fillStyle = '#3d221f';
+    ctx.fillRect(left, shelfY, sw, 2);
+    ctx.fillStyle = '#140b0b';
+    ctx.fillRect(left, shelfY + 8, sw, 2);
+    // Pixel wood-grain streaks
+    ctx.fillStyle = '#2f1a18';
+    for (let x = left + 8; x < right - 12; x += 26) {
+      ctx.fillRect(x, shelfY + 4, 14, 1);
+      ctx.fillRect(x + 9, shelfY + 6, 10, 1);
     }
+    // Ornate carved brass endcaps
+    ctx.fillStyle = '#e8b84b';
+    ctx.fillRect(left - 2, shelfY + 1, 3, 8);
+    ctx.fillRect(right - 1, shelfY + 1, 3, 8);
 
-    if (art.category === 'metallo') {
-      // Ornate Alchemical Apothecary Flask on Upper Shelf
-      // Cork & glass neck
-      ctx.fillStyle = '#8b5e34';
-      ctx.fillRect(x - 2, y - 14, 4, 3);
-      ctx.fillStyle = '#c9d6e2';
-      ctx.fillRect(x - 3, y - 11, 6, 4);
-      // Round flask body
-      ctx.fillStyle = '#181014';
-      ctx.fillRect(x - 8, y - 7, 16, 15);
-      ctx.strokeStyle = isActive ? '#fff5d6' : '#6b5a52';
-      ctx.strokeRect(x - 8.5, y - 7.5, 17, 16);
-      // Glowing liquid metal inside
-      const bob = Math.round(Math.sin(t * 2.5 + x) * 1);
-      ctx.fillStyle = art.color;
-      ctx.fillRect(x - 6, y - 1 + bob, 12, 8 - bob);
-      ctx.fillStyle = '#fff9e6';
-      ctx.fillRect(x - 5, y - 5, 2, 4); // Glass highlight
-    } else if (art.id === 'athanor') {
-      // Glowing Athanor Alchemical Furnace + Crucible
-      const stageCol = OPUS_STAGES[this.opusStageIdx].color;
-      ctx.fillStyle = '#1b1416';
-      ctx.fillRect(x - 18, y - 18, 36, 36);
-      ctx.strokeStyle = isActive ? stageCol : '#543c38';
-      ctx.strokeRect(x - 18.5, y - 18.5, 37, 37);
-      // Furnace dome & chimney
-      ctx.fillStyle = '#2a1d1f';
-      ctx.fillRect(x - 10, y - 26, 20, 8);
-      // Blazing hearth opening
-      ctx.fillStyle = stageCol;
-      ctx.fillRect(x - 10, y - 4, 20, 16);
-      ctx.fillStyle = '#fff5d6';
-      const fl = Math.round(Math.sin(t * 8) * 2);
-      ctx.fillRect(x - 5, y + 2 + fl, 10, 8 - fl);
-    } else if (art.id === 'alambicco') {
-      // Glass Alembic & Retort Distilling Tria Prima
-      ctx.strokeStyle = '#c9d6e2';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x - 4, y + 4, 11, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#e8964b';
-      ctx.fillRect(x - 12, y + 4, 16, 8);
-      // Curved retort neck dripping into vial
-      ctx.strokeStyle = '#3bf5b0';
-      ctx.beginPath();
-      ctx.moveTo(x - 4, y - 7);
-      ctx.lineTo(x + 12, y - 12);
-      ctx.lineTo(x + 14, y + 6);
-      ctx.stroke();
-      const dropY = y - 8 + ((t * 18) % 14);
-      ctx.fillStyle = '#3bf5b0';
-      ctx.fillRect(x + 13, Math.round(dropY), 2, 3);
-    } else if (art.id === 'grimorio') {
-      // Open Illuminated Grimoire on Lectern
-      ctx.fillStyle = '#3a1a18';
-      ctx.fillRect(x - 24, y - 14, 48, 30);
-      // Left & right parchment pages
-      ctx.fillStyle = '#e8dcc4';
-      ctx.fillRect(x - 21, y - 11, 19, 24);
-      ctx.fillRect(x + 2, y - 11, 19, 24);
-      // Illuminated crimson & gold sigil lines on pages
-      ctx.fillStyle = '#e84a3c';
-      ctx.fillRect(x - 17, y - 6, 11, 2);
-      ctx.fillRect(x - 17, y - 1, 9, 2);
-      ctx.fillRect(x - 17, y + 4, 12, 2);
-      ctx.strokeStyle = '#e8b84b';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(x + 11, y + 1, 6, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#e84a3c';
-      ctx.fillRect(x + 10, y, 2, 2);
-    } else if (art.id === 'tabula') {
-      // Glowing Emerald Tablet (Tabula Smaragdina)
-      ctx.fillStyle = '#0d2b22';
-      ctx.fillRect(x - 14, y - 18, 28, 36);
-      ctx.strokeStyle = '#3bf5b0';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x - 14, y - 18, 28, 36);
-      // Carved glowing emerald runes
-      ctx.fillStyle = '#3bf5b0';
-      for (let r = 0; r < 5; r++) {
-        ctx.fillRect(x - 9, y - 12 + r * 6, 18 - (r % 2) * 5, 2);
+    // Wrought-iron gothic scrollwork brackets beneath shelf
+    const drawBracket = (bx: number, flip: number) => {
+      ctx.fillStyle = '#362326';
+      ctx.fillRect(bx, shelfY + 10, 4, 22);
+      ctx.fillStyle = '#5c3c40';
+      ctx.fillRect(bx + 1, shelfY + 10, 1, 20);
+      // Curved iron scroll pixels
+      for (let i = 0; i < 12; i++) {
+        const sx = bx + flip * (3 + i);
+        const sy = shelfY + 10 + Math.round(Math.pow(1 - i / 12, 1.4) * 16);
+        ctx.fillStyle = i % 3 === 0 ? '#e8b84b' : '#4a3034';
+        ctx.fillRect(sx, sy, 2, 2);
       }
-    } else {
-      // IV Elements Rotating Copper Astrolabe Plate
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(t * 0.4);
-      ctx.strokeStyle = '#e8b84b';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = '#e84a3c';
-      ctx.beginPath();
-      ctx.moveTo(-14, 0);
-      ctx.lineTo(14, 0);
-      ctx.moveTo(0, -14);
-      ctx.lineTo(0, 14);
-      ctx.stroke();
-      ctx.fillStyle = '#fff5d6';
-      ctx.fillRect(-2, -2, 4, 4);
-      ctx.restore();
+    };
+    drawBracket(left + 16, 1);
+    drawBracket(right - 20, -1);
+
+    // Hanging dried alchemy herbs & glowing crystal pendulums under shelf
+    const herbs = [0.22, 0.34, 0.66, 0.78];
+    herbs.forEach((xf, i) => {
+      const hx = Math.round(w * xf);
+      const sway = Math.round(Math.sin(t * 1.4 + i * 1.7) * 1.2);
+      ctx.fillStyle = '#8c6e4a';
+      ctx.fillRect(hx, shelfY + 10, 1, 6);
+      if (i % 2 === 0) {
+        // Dried crimson/sage herb bundle
+        ctx.fillStyle = '#3a5c46';
+        ctx.fillRect(hx - 2 + sway, shelfY + 16, 5, 6);
+        ctx.fillStyle = '#e84a3c';
+        ctx.fillRect(hx - 1 + sway, shelfY + 18, 2, 2);
+      } else {
+        // Tiny suspended glowing amethyst/gold crystal
+        ctx.fillStyle = '#e8b84b';
+        ctx.fillRect(hx - 1 + sway, shelfY + 16, 3, 4);
+        ctx.fillStyle = '#fff5d6';
+        ctx.fillRect(hx + sway, shelfY + 17, 1, 2);
+      }
+    });
+  }
+
+  private drawFlickeringCandle(ctx: CanvasRenderingContext2D, x: number, y: number, t: number, phase: number) {
+    const flick = Math.sin(t * 11 + phase) * 0.8;
+    // Warm dithered candlelight halo
+    const grad = ctx.createRadialGradient(x, y - 16, 2, x, y - 16, 26);
+    grad.addColorStop(0, 'rgba(232, 184, 75, 0.28)');
+    grad.addColorStop(0.5, 'rgba(232, 74, 60, 0.1)');
+    grad.addColorStop(1, 'rgba(10, 5, 6, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - 26, y - 42, 52, 52);
+
+    // Brass candlestick holder
+    ctx.fillStyle = '#8c622b';
+    ctx.fillRect(x - 5, y, 10, 3);
+    ctx.fillStyle = '#e8b84b';
+    ctx.fillRect(x - 4, y - 1, 8, 2);
+
+    // Melted beeswax candle body + wax drips
+    ctx.fillStyle = '#dfd4be';
+    ctx.fillRect(x - 3, y - 13, 6, 12);
+    ctx.fillStyle = '#b8a88e';
+    ctx.fillRect(x + 1, y - 12, 2, 11);
+    ctx.fillStyle = '#efe6d4';
+    ctx.fillRect(x - 3, y - 11, 1, 5); // Drip
+
+    // Animated pixel flame
+    const fx = Math.round(x + flick);
+    ctx.fillStyle = '#e84a3c';
+    ctx.fillRect(fx - 2, y - 18, 4, 5);
+    ctx.fillStyle = '#e8b84b';
+    ctx.fillRect(fx - 1, y - 20, 2, 5);
+    ctx.fillStyle = '#fff9e6';
+    ctx.fillRect(fx, y - 17, 1, 3);
+  }
+
+  private drawGothicWorkbench(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+    const deskTop = Math.round(h * 0.51);
+    const deskBot = Math.round(h * 0.89);
+
+    // Textured dark walnut planked tabletop
+    for (let y = deskTop; y < deskBot; y++) {
+      const f = (y - deskTop) / (deskBot - deskTop);
+      const inset = Math.round((1 - f) * 18) + 4;
+      const rowW = w - inset * 2;
+      // Alternating wood plank tones
+      const plank = Math.floor(f * 5);
+      ctx.fillStyle = plank % 2 === 0 ? '#1b0f11' : '#160c0e';
+      ctx.fillRect(inset, y, rowW, 1);
+
+      // Plank seams
+      if (Math.abs(f * 5 - Math.round(f * 5)) < 0.04) {
+        ctx.fillStyle = '#0c0607';
+        ctx.fillRect(inset, y, rowW, 1);
+      }
+
+      // Subtle wood grain speckles
+      if ((y & 3) === 0) {
+        ctx.fillStyle = '#261618';
+        for (let gx = inset + 12 + ((y * 7) % 19); gx < inset + rowW - 14; gx += 34) {
+          ctx.fillRect(gx, y, 10, 1);
+        }
+      }
     }
 
-    // Crisp pixel label below artifact
-    ctx.font = 'bold 7px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = isActive ? '#e8b84b' : '#c9beb6';
-    ctx.fillText(
-      art.name.toUpperCase(),
-      x,
-      y + (art.category === 'metallo' ? 18 : 29)
-    );
+    // Brass inlaid border & rivets around tabletop
+    ctx.strokeStyle = 'rgba(232, 184, 75, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(22, deskTop);
+    ctx.lineTo(w - 22, deskTop);
+    ctx.lineTo(w - 4, deskBot);
+    ctx.lineTo(4, deskBot);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Etched glowing Hermetic chalk transmutation ring in the center of the desk
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232, 184, 75, 0.16)';
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.71, w * 0.34, h * 0.13, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
+
+    // Carved gothic front desk apron with brass studs & arched panels
+    ctx.fillStyle = '#211214';
+    ctx.fillRect(4, deskBot, w - 8, 16);
+    ctx.fillStyle = '#e8b84b';
+    ctx.fillRect(4, deskBot, w - 8, 1);
+    ctx.fillStyle = '#0f0708';
+    ctx.fillRect(4, deskBot + 14, w - 8, 2);
+    for (let x = 16; x < w - 24; x += 36) {
+      ctx.fillStyle = '#12090b';
+      ctx.fillRect(x, deskBot + 4, 24, 8);
+      ctx.fillStyle = '#4a2b28';
+      ctx.fillRect(x, deskBot + 4, 24, 1);
+      ctx.fillStyle = '#e8b84b';
+      ctx.fillRect(x - 5, deskBot + 7, 2, 2);
+    }
+
+    // Two flickering wax candles flanking the workbench
+    this.drawFlickeringCandle(ctx, 28, deskTop + 14, t, 0);
+    this.drawFlickeringCandle(ctx, w - 28, deskTop + 14, t, 2.4);
   }
 
   private render(t: number) {
@@ -378,75 +402,94 @@ export class AlchemistDeskCanvas {
 
     const ox = (this.mouseX - 0.5) * (this.zoomed ? 5 : 14);
     const oy = (this.mouseY - 0.5) * (this.zoomed ? 4 : 9);
+    const stageHex = OPUS_STAGES[this.opusStageIdx].color;
 
     ctx.save();
     ctx.translate(w * 0.5, h * 0.5);
     ctx.scale(this.camZoom, this.camZoom);
     ctx.translate(-w * 0.5 + this.camPanX + ox * 0.4, -h * 0.5 + this.camPanY + oy * 0.4);
 
-    // 1. Upper Apothecary Shelf (Carved Obsidian-Oak Beam)
-    const shelfY = Math.round(h * 0.34);
-    ctx.fillStyle = '#1b1113';
-    ctx.fillRect(16, shelfY, w - 32, 9);
-    ctx.fillStyle = '#4a2b28';
-    ctx.fillRect(16, shelfY, w - 32, 2);
-    ctx.fillStyle = '#e8b84b';
-    ctx.fillRect(16, shelfY + 8, w - 32, 1);
+    // 1. Gothic Apothecary Shelf & Textured Alchemist Workbench
+    this.drawGothicShelf(ctx, w, h, t);
+    this.drawGothicWorkbench(ctx, w, h, t);
 
-    // 2. Main Alchemist's Desk Surface (Perspective Trapezoid)
-    const deskTop = Math.round(h * 0.52);
-    const deskBot = Math.round(h * 0.9);
-    ctx.fillStyle = '#140c0e';
-    ctx.beginPath();
-    ctx.moveTo(22, deskTop);
-    ctx.lineTo(w - 22, deskTop);
-    ctx.lineTo(w - 4, deskBot);
-    ctx.lineTo(4, deskBot);
-    ctx.closePath();
-    ctx.fill();
-
-    // Carved gold inlay border on desk
-    ctx.strokeStyle = 'rgba(232, 184, 75, 0.38)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Front desk thickness edge
-    ctx.fillStyle = '#261618';
-    ctx.fillRect(4, deskBot, w - 8, 12);
-    ctx.fillStyle = '#e84a3c';
-    ctx.fillRect(4, deskBot, w - 8, 1);
-
-    // Subtle sacred alchemical circle etched onto desk surface
-    ctx.strokeStyle = 'rgba(232, 74, 60, 0.16)';
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.ellipse(w * 0.5, h * 0.7, w * 0.36, h * 0.14, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 3. Draw all 12 Interactive Artifacts on Shelf & Desk
+    // 2. Render all 12 Bespoke Pixel-Art Artifacts
+    ctx.imageSmoothingEnabled = false;
     for (const art of DESK_ARTIFACTS) {
       const isAct = this.hovered?.id === art.id || this.selected.id === art.id;
-      this.drawDeskArtifact(ctx, art, t, isAct);
+      const x = Math.round(art.x * w);
+      const y = Math.round(art.y * h);
+      const sprite = getAlchemicalSprite(art.id, art.color, stageHex);
+      const drawW = art.category === 'metallo' ? 32 : 52;
+      const drawH = drawW;
+      const hoverLift = this.hovered?.id === art.id ? -3 : 0;
+
+      ctx.save();
+      // Subtle warm shadow on shelf/desk underneath sprite
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + drawH * 0.42, drawW * 0.34, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Active pixel-art selection halo + corner reticle
+      if (isAct) {
+        const r = Math.round(drawW * 0.58);
+        ctx.strokeStyle = art.color;
+        ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 4);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.arc(x, y + hoverLift, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.drawImage(
+        sprite,
+        Math.round(x - drawW * 0.5),
+        Math.round(y - drawH * 0.5 + hoverLift),
+        drawW,
+        drawH
+      );
+
+      // Animated rising ember/vapor pixel on Athanor & Alembic
+      if (art.id === 'athanor' || art.id === 'alambicco') {
+        const rise = (t * 16) % 14;
+        ctx.fillStyle = art.id === 'athanor' ? stageHex : '#3bf5b0';
+        ctx.fillRect(x + Math.round(Math.sin(t * 4) * 3), Math.round(y - drawH * 0.48 - rise), 2, 2);
+      }
+
+      // Crisp pixel label below artifact
+      ctx.font = 'bold 7px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isAct ? '#e8b84b' : '#d2c5bd';
+      ctx.fillText(art.name.toUpperCase(), x, y + Math.round(drawH * 0.52) + 6);
+      ctx.restore();
     }
 
-    // 4. Counter-rotating alchemical rings when zoomed into an artifact!
+    // 3. Counter-rotating alchemical sacred geometry when zoomed into an artifact
     if (this.zoomed && this.camZoom > 1.35) {
       const zx = Math.round(this.zoomed.x * w);
       const zy = Math.round(this.zoomed.y * h);
       ctx.save();
       ctx.translate(zx, zy);
-      ctx.rotate(t * 0.4);
+      ctx.rotate(t * 0.38);
       ctx.strokeStyle = this.zoomed.color;
+      ctx.globalAlpha = 0.7;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.arc(0, 0, 38, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.rotate(-t * 0.72);
+      ctx.strokeStyle = 'rgba(232, 184, 75, 0.55)';
+      ctx.strokeRect(-28, -28, 56, 56);
       ctx.restore();
     }
 
-    // 5. Shockwaves & Furnace Sparks
+    // 4. Shockwaves & Furnace Sparks
     for (let i = this.shockwaves.length - 1; i >= 0; i--) {
       const sw = this.shockwaves[i];
       sw.r += (sw.maxR - sw.r) * 0.15 + 2;
@@ -483,7 +526,7 @@ export class AlchemistDeskCanvas {
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    // 6. Composite onto visible canvas with micro screen-shake & RGB chroma-split
+    // 5. Composite onto visible canvas with micro screen-shake & RGB chroma-split
     const out = this.ctx;
     out.imageSmoothingEnabled = false;
     out.clearRect(0, 0, this.canvas.width, this.canvas.height);
