@@ -156,7 +156,7 @@ Zero MP3 esterni — **100% Web Audio API**, **ON di default** (sbloccato al pri
 
 | Sito | Dominio | Cartella (`Misticismo/`) | Focus & Meccanica 3D | Firma Audio | Stato |
 |---|---|---|---|---|---|
-| **THEMA CAELESTE** | `megatema.trifase.online` | `/` (root) | Astrolabio 3D effemeridi reali VSOP87 + Dual-Relic zoom + Stele PNG | Re Dorico FM Bells | LIVE |
+| **THEMA CAELESTE** | `tema.trifase.online` | `/` (root) | Astrolabio 3D effemeridi reali VSOP87 + Dual-Relic zoom + Stele PNG | Re Dorico FM Bells | LIVE |
 | **ARCANA MAIORA** | `tarocchi.trifase.online` | `/tarocchi` | Stesa 11+11 + Carte high-res Conver 1760 3D con spessore + simbolismo hover + Cartomante | La Minore Arpa & Pad | LIVE |
 | **ARBOR VITAE** | `arbor.trifase.online` | `/arbor` | Albero della Vita 3D (X Sephiroth + Da'at + XXII Sentieri), 11 Reliquie Hi-Res, Folgore/Serpente | Do Lidio Campane Cristallo | LIVE |
 | **ORACULUM MUTATIONUM** | `iching.trifase.online` | `/iching` | 64 Esagrammi binari, lancio 3D di 3 monete bronzo, linee mobili, ruota Bagua, sfondo Azzurro Imperiale | Re Pentatonico Guqin + Monete | LIVE |

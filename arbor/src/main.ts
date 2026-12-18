@@ -114,7 +114,7 @@ function renderSephirahDossier(s: Sephirah) {
     }
 
     <div class="d-portal-row">
-      <a class="pixel-btn portal-link" href="https://megatema.trifase.online">
+      <a class="pixel-btn portal-link" href="https://tema.trifase.online">
         ESPLORA ${s.planet.split('·')[0].trim().toUpperCase()} IN THEMA CAELESTE ↗
       </a>
     </div>
