@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ORACULUM MUTATIONUM — Observatorium Arcanum</title>
+    <meta
+      name="description"
+      content="I Ching 3D pixel-art: lancia le tre monete antiche di bronzo, osserva le linee mobili mutare l'esagramma ed esplora la Ruota Bagua e i 64 Esagrammi binari."
+    />
+    <meta name="theme-color" content="#05080e" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">ORACULUM MUTATIONUM</h1>
+            <p class="brand-sub">OBSERVATORIUM ARCANUM · LXIV HEXAGRAMMATA &amp; BAGUA</p>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <a href="https://megatema.trifase.online" class="pixel-btn portal-link">THEMA CAELESTE ↗</a>
+          <a href="https://tarocchi.trifase.online" class="pixel-btn portal-link">ARCANA MAIORA ↗</a>
+          <a href="https://arbor.trifase.online" class="pixel-btn portal-link">ARBOR VITAE ↗</a>
+          <a href="https://alchimia.trifase.online" class="pixel-btn portal-link">ARS ALCHEMICA ↗</a>
+          <button id="btn-audio" type="button" class="pixel-btn azure-active" aria-pressed="true">AUDIO: ON</button>
+          <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">CRT: ON</button>
+        </div>
+      </header>
+
+      <!-- INTENTION & RITUAL CAST BAR -->
+      <div class="ritual-bar stone-slab">
+        <div class="bar-left">
+          <div class="control-pill-group" role="group" aria-label="Modalità">
+            <button type="button" class="mode-pill active" data-mode="oracle">ORACOLO (III MONETE)</button>
+            <button type="button" class="mode-pill" data-mode="bagua">RUOTA BAGUA (VIII TRIGRAMMI)</button>
+          </div>
+          <input
+            id="input-question"
+            type="text"
+            maxlength="96"
+            class="question-input"
+            placeholder="Formula la tua domanda o intenzione..."
+          />
+        </div>
+
+        <div class="bar-actions">
+          <button id="btn-cast-one" type="button" class="pixel-btn gold">LANCIA MONETE (1/6)</button>
+          <button id="btn-cast-all" type="button" class="pixel-btn vermilion">EVOCA SUBITO</button>
+          <button id="btn-reset" type="button" class="pixel-btn">AZZERARE</button>
+        </div>
+      </div>
+
+      <!-- HERO STAGE + ORACLE DOSSIER -->
+      <main class="oracle-grid">
+        <section class="stage-col">
+          <div class="canvas-wrap">
+            <canvas id="iching-canvas" aria-label="Altare 3D dell'I Ching con monete di bronzo e esagramma"></canvas>
+          </div>
+          <div class="stage-footer-bar">
+            <span id="stage-whisper" class="stage-whisper">
+              LANCIA LE III MONETE SEI VOLTE DAL BASSO VERSO L'ALTO PER COSTRUIRE L'ESAGRAMMA
+            </span>
+            <button id="btn-toggle-mutated" type="button" class="mini-chip" hidden>
+              MOSTRA ESAGRAMMA MUTATO ⇄
+            </button>
+          </div>
+        </section>
+
+        <aside class="stone-slab dossier-slab" aria-live="polite">
+          <div id="dossier-content" class="dossier-content"></div>
+        </aside>
+      </main>
+
+      <!-- BINARY MATRIX OF ALL 64 HEXAGRAMS -->
+      <section class="stone-slab matrix-slab" aria-label="Matrice dei 64 Esagrammi">
+        <div class="slab-head">
+          <h2>CODEX BINARIUS · I LXIV ESAGRAMMI DI RE WEN</h2>
+          <span class="stone-badge azure">CLICCA UN ESAGRAMMA PER EVOCARLO</span>
+        </div>
+        <div id="hex-matrix" class="hex-matrix"></div>
+      </section>
+
+      <footer class="monolith-footer">
+        <span>ICHING.TRIFASE.ONLINE</span>
+        <span>OBSERVATORIUM ARCANUM · LIBRO DEI MUTAMENTI · CODICE BINARIO 6-BIT</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

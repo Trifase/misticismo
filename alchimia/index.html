@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARS ALCHEMICA — Observatorium Arcanum</title>
+    <meta
+      name="description"
+      content="Scrivania Alchemica interattiva 3D in pixel art: i VII Metalli Planetari, la Grande Opera (Nigredo-Rubedo), Tavola Smeraldina e Forgia di Sigilli su Quadrati Magici Kamea."
+    />
+    <meta name="theme-color" content="#0a0506" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div id="crt-overlay" aria-hidden="true"></div>
+
+    <div class="temple-shell">
+      <header class="monolith-header">
+        <div class="brand-lockup">
+          <canvas id="brand-sigil" width="32" height="32" aria-hidden="true"></canvas>
+          <div>
+            <h1 class="brand-title">ARS ALCHEMICA</h1>
+            <p class="brand-sub">OBSERVATORIUM ARCANUM · MAGNUM OPUS &amp; SIGILLA KAMEA</p>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <a href="https://megatema.trifase.online" class="pixel-btn portal-link">THEMA CAELESTE ↗</a>
+          <a href="https://tarocchi.trifase.online" class="pixel-btn portal-link">ARCANA MAIORA ↗</a>
+          <a href="https://arbor.trifase.online" class="pixel-btn portal-link">ARBOR VITAE ↗</a>
+          <a href="https://iching.trifase.online" class="pixel-btn portal-link">ORACULUM ↗</a>
+          <button id="btn-audio" type="button" class="pixel-btn crimson-active" aria-pressed="true">AUDIO: ON</button>
+          <button id="btn-crt" type="button" class="pixel-btn ghost" aria-pressed="true">CRT: ON</button>
+        </div>
+      </header>
+
+      <!-- MAGNUM OPUS 4-STAGE TRANSMUTATION BAR -->
+      <div class="opus-bar stone-slab">
+        <div class="opus-stages" role="group" aria-label="Le Quattro Fasi della Grande Opera">
+          <button type="button" class="opus-pill" data-stage="0">I · NIGREDO</button>
+          <button type="button" class="opus-pill" data-stage="1">II · ALBEDO</button>
+          <button type="button" class="opus-pill" data-stage="2">III · CITRINITAS</button>
+          <button type="button" class="opus-pill active" data-stage="3">IV · RUBEDO</button>
+        </div>
+        <div id="opus-caption" class="opus-caption">
+          RUBEDO · OPERA AL ROSSO — PIETRA FILOSOFALE
+        </div>
+      </div>
+
+      <!-- HERO ALCHEMIST'S DESK + LIVING GRIMOIRE / KAMEA FORGE -->
+      <main class="desk-grid">
+        <section class="desk-stage-col" aria-label="Scrivania Alchemica Interattiva">
+          <div class="desk-canvas-wrap">
+            <div id="zoom-nav-bar" class="zoom-nav-bar" hidden>
+              <button type="button" id="btn-exit-zoom" class="zoom-back-btn">
+                ← TORNA ALLA SCRIVANIA [ESC]
+              </button>
+              <div class="zoom-stepper">
+                <button type="button" id="btn-zoom-prev" class="mini-chip">◀ PREC</button>
+                <span id="zoom-focus-label" class="zoom-focus-label">—</span>
+                <button type="button" id="btn-zoom-next" class="mini-chip">SUCC ▶</button>
+              </div>
+            </div>
+            <canvas id="desk-canvas" aria-label="Scrivania Alchemica con 7 Metalli Planetari, Athanor, Alambicco e Grimorio"></canvas>
+          </div>
+          <div id="desk-whisper" class="desk-whisper" aria-live="polite">
+            CLICCA UNA FIALA SULLO SCAFFALE O UNO STRUMENTO SULLA SCRIVANIA PER ISPEZIONARLO
+          </div>
+        </section>
+
+        <aside class="stone-slab grimoire-slab" aria-live="polite">
+          <div class="grimoire-tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="grimoire" role="tab" aria-selected="true">
+              GRIMORIO
+            </button>
+            <button type="button" class="tab-btn" data-tab="kamea" role="tab" aria-selected="false">
+              FORGIA SIGILLI (KAMEA)
+            </button>
+          </div>
+
+          <div id="panel-grimoire" class="grimoire-panel"></div>
+
+          <div id="panel-kamea" class="kamea-panel" hidden>
+            <div class="kamea-kicker">QUADRATI MAGICI PLANETARI · AGRIPPA</div>
+            <h2 class="kamea-title">Forgia il tuo Sigillo</h2>
+
+            <label class="k-label" for="kamea-input">INTENZIONE / PAROLA SACRA</label>
+            <input
+              id="kamea-input"
+              type="text"
+              maxlength="40"
+              class="k-input"
+              value="VERITAS ET LUX"
+              placeholder="Scrivi una parola o intenzione..."
+            />
+
+            <label class="k-label" for="kamea-select">QUADRATO PLANETARIO</label>
+            <select id="kamea-select" class="k-select"></select>
+
+            <div class="kamea-canvas-box">
+              <canvas id="kamea-canvas" width="260" height="260" aria-label="Sigillo geometrico Kamea"></canvas>
+            </div>
+
+            <div class="kamea-actions">
+              <button type="button" id="btn-forge-sigil" class="pixel-btn gold">FORGIA SIGILLO</button>
+              <button type="button" id="btn-download-sigil" class="pixel-btn">SCARICA PNG</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- QUICK INVENTORY OF ALL 12 DESK ARTIFACTS -->
+      <section class="stone-slab inventory-slab" aria-label="Inventario del Laboratorio">
+        <div class="slab-head">
+          <h2>INVENTARIO DELLA SCRIVANIA · VII METALLI &amp; V STRUMENTI</h2>
+          <span class="stone-badge crimson">CLICCA PER ZOOMARE</span>
+        </div>
+        <div id="inventory-chips" class="inventory-chips"></div>
+      </section>
+
+      <footer class="monolith-footer">
+        <span>ALCHIMIA.TRIFASE.ONLINE</span>
+        <span>OBSERVATORIUM ARCANUM · SOLVE ET COAGULA · MAGNUM OPUS</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -159,7 +159,7 @@ Zero MP3 esterni — **100% Web Audio API**, **ON di default** (sbloccato al pri
 | **THEMA CAELESTE** | `megatema.trifase.online` | `/` (root) | Astrolabio 3D effemeridi reali VSOP87 + Dual-Relic zoom + Stele PNG | Re Dorico FM Bells | LIVE |
 | **ARCANA MAIORA** | `tarocchi.trifase.online` | `/tarocchi` | Stesa 11+11 + Carte high-res Conver 1760 3D con spessore + simbolismo hover + Cartomante | La Minore Arpa & Pad | LIVE |
 | **ARBOR VITAE** | `arbor.trifase.online` | `/arbor` | Albero della Vita 3D (X Sephiroth + Da'at + XXII Sentieri), 11 Reliquie Hi-Res, Folgore/Serpente | Do Lidio Campane Cristallo | LIVE |
-| **ORACULUM MUTATIONUM** | `iching.trifase.online` | `/iching` *(prossimo)* | 64 Esagrammi binari, lancio 3D di 3 monete, linee mobili, ruota Bagua | Pentatonica Guqin + Monete | IDEA |
+| **ORACULUM MUTATIONUM** | `iching.trifase.online` | `/iching` | 64 Esagrammi binari, lancio 3D di 3 monete bronzo, linee mobili, ruota Bagua, sfondo Azzurro Imperiale | Re Pentatonico Guqin + Monete | LIVE |
+| **ARS ALCHEMICA** | `alchimia.trifase.online` | `/alchimia` | Scrivania Alchemica 3D (VII Metalli, Athanor 4 Fasi, Alambicco, Tavola Smeraldina), Forgia Sigilli Kamea PNG, sfondo Cremisi Athanor | Mi Frigio Dominante Glass Armonica | LIVE |
 | **RUNAE BOREALES** | `rune.trifase.online` | `/rune` *(prossimo)* | 24 pietre runiche 3D (Elder Futhark), 3 Norne, Forgia Bindrune PNG | Bordone Nordico & Pietra | IDEA |
-| **ARS ALCHEMICA** | `alchimia.trifase.online` | `/alchimia` *(prossimo)* | 4 Fasi Grande Opera, 7 Metalli Planetari, Generatore Sigilli Kamea 3D | Armonici Vitrei & Gong | IDEA |
 | **HOROLOGIUM LUNARE** | `luna.trifase.online` | `/luna` *(prossimo)* | Luna 3D in fase live al minuto, Ore Planetarie, eclissi & transiti | Notturno Lunare | IDEA |
